@@ -1,0 +1,3 @@
+[workspace]
+members = ["cpu-runtime", "cpu-runtime-macros"]
+resolver = "2"                                  # use edition 2021 resolver

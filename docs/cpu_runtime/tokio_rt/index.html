@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Tokio runtime integration for `cpu-runtime`."><title>cpu_runtime::tokio_rt - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2" crossorigin href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-84e720fa.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="cpu_runtime" data-themes="" data-resource-suffix="" data-rustdoc-version="1.89.0 (29483883e 2025-08-04)" data-channel="1.89.0" data-search-js="search-92309212.js" data-settings-js="settings-5514c975.js" ><script src="../../static.files/storage-4e99c027.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-fd3af306.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-32bb7600.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-6580c154.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="mobile-topbar"><button class="sidebar-menu-toggle" title="show sidebar"></button></nav><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../cpu_runtime/index.html">cpu_<wbr>runtime</a><span class="version">0.1.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module tokio_<wbr>rt</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#typical-usage" title="Typical Usage">Typical Usage</a></li><li><a href="#important-note" title="Important Note">Important Note</a></li></ul><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate cpu_<wbr>runtime</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><rustdoc-search></rustdoc-search><section id="main-content" class="content"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">cpu_runtime</a></div><h1>Module <span>tokio_rt</span><button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/cpu_runtime/tokio_rt.rs.html#1-218">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Tokio runtime integration for <code>cpu-runtime</code>.</p>
+<p>This module is available <strong>only</strong> when the <code>tokio</code> feature is enabled.
+It provides:</p>
+<ul>
+<li><a href="struct.TokioRuntime.html" title="struct cpu_runtime::tokio_rt::TokioRuntime"><code>TokioRuntime</code></a> – a thin wrapper around [<code>tokio::runtime::Runtime</code>]
+with convenient constructors for both multi‑threaded and single‑threaded
+(current‑thread) runtimes.</li>
+<li>Free functions <a href="fn.spawn.html" title="fn cpu_runtime::tokio_rt::spawn"><code>spawn</code></a> and <a href="fn.block_on.html" title="fn cpu_runtime::tokio_rt::block_on"><code>block_on</code></a> that operate on the <em>currently
+active</em> Tokio runtime. These are intended for use inside the user’s
+<code>main</code> function when the <code>#[cpu_runtime::main(tokio)]</code> attribute is
+used.</li>
+</ul>
+<h2 id="typical-usage"><a class="doc-anchor" href="#typical-usage">§</a>Typical Usage</h2>
+<p>The <code>#[cpu_runtime::main(tokio)]</code> macro generates code that creates a
+<code>TokioRuntime</code>, enters it, and (in the case of an <code>async fn main</code>) calls
+<code>block_on</code>. User code can then call <a href="fn.spawn.html" title="fn cpu_runtime::tokio_rt::spawn"><code>spawn</code></a> to create async tasks on that
+runtime and <a href="fn.block_on.html" title="fn cpu_runtime::tokio_rt::block_on"><code>block_on</code></a> to wait for them from synchronous code.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>cpu_runtime::main;
+
+<span class="attr">#[main(tokio, tokio_workers = <span class="number">2</span>)]
+</span><span class="kw">fn </span>main() {
+    <span class="kw">let </span>handle = cpu_runtime::spawn(<span class="kw">async </span>{
+        <span class="comment">// some async work
+        </span><span class="number">42
+    </span>});
+    <span class="kw">let </span>result = cpu_runtime::block_on(handle).unwrap();
+    <span class="macro">assert_eq!</span>(result, <span class="number">42</span>);
+}</code></pre></div>
+<h2 id="important-note"><a class="doc-anchor" href="#important-note">§</a>Important Note</h2>
+<p>Calling <a href="fn.block_on.html" title="fn cpu_runtime::tokio_rt::block_on"><code>block_on</code></a> from <em>within</em> an async task that is running on the
+same runtime will cause a panic (“Cannot start a runtime from within a
+runtime”). In async contexts, simply <code>.await</code> the future directly.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.TokioRuntime.html" title="struct cpu_runtime::tokio_rt::TokioRuntime">Tokio<wbr>Runtime</a></dt><dd>A lightweight wrapper around [<code>tokio::runtime::Runtime</code>].</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.block_on.html" title="fn cpu_runtime::tokio_rt::block_on">block_<wbr>on</a></dt><dd>Run a future to completion, blocking the current thread.</dd><dt><a class="fn" href="fn.spawn.html" title="fn cpu_runtime::tokio_rt::spawn">spawn</a></dt><dd>Spawn a new asynchronous task onto the <strong>currently active</strong> Tokio runtime.</dd></dl></section></div></main></body></html>

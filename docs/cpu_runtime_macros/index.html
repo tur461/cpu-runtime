@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="cpu-runtime-macros"><title>cpu_runtime_macros - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-84e720fa.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="cpu_runtime_macros" data-themes="" data-resource-suffix="" data-rustdoc-version="1.89.0 (29483883e 2025-08-04)" data-channel="1.89.0" data-search-js="search-92309212.js" data-settings-js="settings-5514c975.js" ><script src="../static.files/storage-4e99c027.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-fd3af306.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-32bb7600.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-6580c154.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="mobile-topbar"><button class="sidebar-menu-toggle" title="show sidebar"></button></nav><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../cpu_runtime_macros/index.html">cpu_<wbr>runtime_<wbr>macros</a><span class="version">0.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#cpu-runtime-macros" title="cpu-runtime-macros">cpu-runtime-macros</a><ul><li><a href="#attribute-details" title="Attribute Details">Attribute Details</a></li><li><a href="#supported-arguments" title="Supported Arguments">Supported Arguments</a></li><li><a href="#generated-code" title="Generated Code">Generated Code</a></li><li><a href="#error-handling" title="Error Handling">Error Handling</a></li><li><a href="#example-usage" title="Example Usage">Example Usage</a></li></ul></li></ul><h3><a href="#attributes">Crate Items</a></h3><ul class="block"><li><a href="#attributes" title="Attribute Macros">Attribute Macros</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><rustdoc-search></rustdoc-search><section id="main-content" class="content"><div class="main-heading"><h1>Crate <span>cpu_runtime_macros</span><button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/cpu_runtime_macros/lib.rs.html#1-296">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="cpu-runtime-macros"><a class="doc-anchor" href="#cpu-runtime-macros">§</a>cpu-runtime-macros</h2>
+<p>Procedural macro crate for <code>cpu-runtime</code>. It defines the <code>#[cpu_runtime::main]</code>
+attribute that transforms a user’s <code>main</code> function so that it runs on a Rayon
+thread pool, optionally with a Tokio runtime installed.</p>
+<h3 id="attribute-details"><a class="doc-anchor" href="#attribute-details">§</a>Attribute Details</h3>
+<p>The attribute can be applied <strong>only</strong> to a function named <code>main</code>. It may be
+synchronous or asynchronous. If asynchronous, the <code>tokio</code> flag <strong>must</strong> be
+present.</p>
+<h3 id="supported-arguments"><a class="doc-anchor" href="#supported-arguments">§</a>Supported Arguments</h3><div><table><thead><tr><th>Argument</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>tokio</code></td><td>flag</td><td>Enable Tokio integration (requires the <code>tokio</code> feature of <code>cpu-runtime</code>).</td></tr>
+<tr><td><code>tokio_workers</code></td><td>integer literal</td><td>Number of worker threads for a background multi‑thread Tokio runtime.</td></tr>
+<tr><td><code>rayon_threads</code></td><td>integer literal</td><td>Number of threads in the Rayon global pool.</td></tr>
+</tbody></table>
+</div><h3 id="generated-code"><a class="doc-anchor" href="#generated-code">§</a>Generated Code</h3>
+<p>The macro generates a new <code>fn main()</code> that:</p>
+<ol>
+<li>Calls <code>cpu_runtime::configure_rayon(rayon_threads)</code>.</li>
+<li>Calls <code>cpu_runtime::rayon_pool().install(|| { ... })</code> to place the user’s
+code on a Rayon worker thread.</li>
+<li>Inside the <code>install</code> closure, optionally sets up a Tokio runtime
+(multi‑thread for sync <code>main</code>, single‑thread for <code>async fn main</code>) and
+enters it.</li>
+</ol>
+<h4 id="sync-main-no-tokio"><a class="doc-anchor" href="#sync-main-no-tokio">§</a>Sync main, no Tokio</h4>
+<p>Expands to <code>pool.install(|| { #block })</code>.</p>
+<h4 id="sync-main-with-tokio"><a class="doc-anchor" href="#sync-main-with-tokio">§</a>Sync main with Tokio</h4>
+<p>Expands to <code>pool.install(|| { let _tokio_rt = ...; let _guard = ...; #block })</code>.</p>
+<h4 id="async-main-with-tokio"><a class="doc-anchor" href="#async-main-with-tokio">§</a>Async main with Tokio</h4>
+<p>Expands to <code>pool.install(|| { let rt = ...; let _guard = ...; rt.block_on(async { #block }) })</code>.</p>
+<h3 id="error-handling"><a class="doc-anchor" href="#error-handling">§</a>Error Handling</h3>
+<ul>
+<li><strong>Wrong function name</strong>: yields <code>"only the main function can be annotated"</code>.</li>
+<li><strong>Async without <code>tokio</code> flag</strong>: yields <code>"async main requires the \</code>tokio` attribute flag, e.g. #[main(tokio)]“`.</li>
+<li><strong>Unrecognised arguments</strong>: yields <code>"unexpected attribute argument"</code>.</li>
+<li><strong>Missing <code>tokio</code> feature at link time</strong>: the generated code references
+<code>cpu_runtime::tokio_rt</code>, which does not exist without the feature. The
+compiler will emit an <code>E0433</code> error.</li>
+</ul>
+<h3 id="example-usage"><a class="doc-anchor" href="#example-usage">§</a>Example Usage</h3>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>cpu_runtime::main;
+
+<span class="attr">#[main(rayon_threads = <span class="number">4</span>)]
+</span><span class="kw">fn </span>main() { <span class="comment">/* ... */ </span>}
+
+<span class="attr">#[main(tokio, tokio_workers = <span class="number">2</span>)]
+</span><span class="kw">fn </span>main() { <span class="comment">/* ... */ </span>}
+
+<span class="attr">#[main(tokio)]
+</span><span class="kw">async fn </span>main() { <span class="comment">/* ... */ </span>}</code></pre></div>
+</div></details><h2 id="attributes" class="section-header">Attribute Macros<a href="#attributes" class="anchor">§</a></h2><dl class="item-table"><dt><a class="attr" href="attr.main.html" title="attr cpu_runtime_macros::main">main</a></dt><dd>Transforms the user’s <code>main</code> function into one that runs on a Rayon thread pool.</dd></dl></section></div></main></body></html>

@@ -1,0 +1,11 @@
+error: only the main function can be annotated
+ --> tests/ui/fail_bad_signature.rs:4:4
+  |
+4 | fn not_main() {
+  |    ^^^^^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/ui/fail_bad_signature.rs:7:2
+  |
+7 | }
+  |  ^ consider adding a `main` function to `$DIR/tests/ui/fail_bad_signature.rs`

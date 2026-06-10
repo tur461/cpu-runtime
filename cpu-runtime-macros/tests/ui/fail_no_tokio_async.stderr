@@ -1,0 +1,11 @@
+error: async main requires the `tokio` attribute flag, e.g. #[main(tokio)]
+ --> tests/ui/fail_no_tokio_async.rs:4:1
+  |
+4 | async fn main() {
+  | ^^^^^^^^^^^^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/ui/fail_no_tokio_async.rs:7:2
+  |
+7 | }
+  |  ^ consider adding a `main` function to `$DIR/tests/ui/fail_no_tokio_async.rs`

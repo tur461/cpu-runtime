@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"attr":["main"],"fn":["configure_rayon","rayon_pool"],"mod":["tokio_rt"]};

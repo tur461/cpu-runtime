@@ -1,0 +1,1 @@
+searchState.loadedDescShard("cpu_runtime_macros", 0, "cpu-runtime-macros\nTransforms the user’s <code>main</code> function into one that runs …")

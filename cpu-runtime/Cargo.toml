@@ -1,0 +1,48 @@
+[package]
+name = "cpu-runtime"
+version = "0.1.0"
+edition = "2024"
+description = "Zero-cost abstraction to run main on a Rayon thread pool with optional Tokio integration."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tur461/cpu-runtime"
+readme = "README.md"
+keywords = ["rayon", "tokio", "cpu-bound", "runtime", "proc-macro"]
+categories = [
+  "concurrency",
+  "asynchronous",
+  "development-tools::procedural-macro-helpers",
+]
+
+[features]
+default = ["macros"]            # by default you get the proc‑macro re‑export
+tokio = ["dep:tokio"]
+macros = ["cpu-runtime-macros"]
+
+[dependencies]
+once_cell = "1.21.4"
+rayon = "1.12.0"
+tokio = { version = "1.52.3", features = [
+  "rt-multi-thread",
+  "sync",
+  "time",
+], optional = true }
+cpu-runtime-macros = { version = "0.1.0", path = "../cpu-runtime-macros", optional = true }
+
+[dev-dependencies]
+reqwest = "0.13.4"
+# cpu-runtime = { path = ".", features = [
+#   "rayon",
+#   "once_cell",
+#   "macros",
+# ] } # enable everything for tests
+tokio = { version = "1.52.3", features = [
+  "rt-multi-thread",
+  "sync",
+  "time",
+  "macros",
+  "test-util",
+] }
+# trybuild = "1.0.116" # for macro UI tests, only in cpu-runtime-macros? It's better placed there.
+[[test]]
+name = "integration_tokio"
+required-features = ["tokio"] # only run when tokio is enabled
